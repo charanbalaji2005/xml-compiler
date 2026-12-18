@@ -4,7 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XML Compiler</title>
 <link rel="stylesheet" href="style.css">
-<header><h1>XML Compiler</h1><div id="tools" role="navigation" aria-label="Tools"></div></header>
+<header><h1>XML Compiler</h1><div id="tools" role="navigation" aria-label="Tools"></div>
+ <div id="files">
+  <button id="connect">Open VS Code folder</button><button id="multi">Open XML files</button>
+  <select id="documents" aria-label="XML documents"></select>
+  <button id="all">Validate all</button><button id="reload">Reload file</button><button id="save">Save file</button>
+  <span id="fileState" role="status"></span>
+ </div>
+</header>
 <dialog id="panel" aria-labelledby="panelTitle">
  <form method="dialog"><strong id="panelTitle"></strong><button aria-label="Close">×</button></form>
  <div id="content"></div>
@@ -15,7 +22,7 @@
    <button id="preview">Preview</button>|
    <button id="beautify" data-icon="doc">Beautify</button>|
    <button id="upload" data-icon="upload">Upload File</button>
-   <input hidden type="file" id="file" accept=".xml,.txt,application/xml,text/xml">
+   <input hidden multiple type="file" id="file" accept=".xml,.txt,application/xml,text/xml">
    <button id="more" aria-label="More actions" popovertarget="actions">▾</button>
    <div id="actions" popover>
     <div id="examples"></div>

@@ -17,10 +17,7 @@ function Examples(){
   fetch('/api/examples').then(r=>r.ok?r.json():[]).then(setItems).catch(()=>notify('Examples unavailable'))
  },[])
  return items.map(item=><button key={item._id} onClick={()=>{
-  if(input.value && !confirm('Replace the editor contents with this example?'))return
-  input.value=item.xml
-  filename=item._id.toLowerCase()+'.xml'
-  render()
+  workspace.addExample(item)
  }}>Load {item._id}</button>)
 }
 const previewRoot=createRoot(document.getElementById('tree'))
@@ -139,18 +136,8 @@ $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(input.value);notify('XML copied')}
  catch{input.select();notify('Press Ctrl+C to copy')}
 }
-$('upload').onclick=()=>$('file').click()
-$('file').onchange=async e=>{
- const file=e.target.files[0]
- if(!file)return
- try{
-  const xml=await file.text()
-  filename=file.name.replace(/\.[^.]+$/,'')+'.xml'
-  input.value=xml
-  render()
- }catch{notify('Unable to open file')}
- e.target.value=''
-}
+import {setupFiles} from './files.js'
+const workspace=setupFiles(input,()=>{render();position()},name=>filename=name,notify)
 $('download').onclick=()=>{
  const link=document.createElement('a')
  link.href=URL.createObjectURL(new Blob([input.value],{type:'application/xml'}))
@@ -181,6 +168,6 @@ $('beautify').onclick=()=>{
 }
 $('actions').onclick=()=>$('actions').hidePopover()
 import {setupMenus} from './menus.js'
-setupMenus(input,render,notify)
+setupMenus(input,render,notify,workspace)
 input.setSelectionRange(input.value.length,input.value.length)
 render()

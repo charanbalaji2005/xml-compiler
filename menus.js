@@ -1,4 +1,5 @@
-export function setupMenus(input,render,notify){
+import {course} from './tutorials.js'
+export function setupMenus(input,render,notify,workspace){
  const get=id=>document.getElementById(id)
  const main=document.querySelector('main')
  const panel=get('panel'), content=get('content')
@@ -151,17 +152,12 @@ export function setupMenus(input,render,notify){
   select('Nova.njs','')
  }
  function tutorials(){
-  open('XML Tutorials')
-  add(content,'strong','1. Create a root element')
-  add(content,'pre','<books>\n  <book id="1">XML Basics</book>\n</books>')
-  add(content,'p','Wrap the document in one root element. Match opening and closing tags exactly. Quote attribute values such as id="1".')
-  add(content,'strong','2. Explore the tree')
-  add(content,'p','Paste the example in the editor. Click books in the preview to collapse its children. The green @id entry shows the book attribute.')
-  add(content,'strong','3. Query the document')
-  add(content,'p','Open Dev Tools → XPath query. Try //book/@id to extract the ID or count(//book) to count books.')
+  open('XML Tutorial')
+  course(panel,content,add,workspace)
  }
  function help(){
   open('XML Compiler Help')
+  add(content,'p','Save your files in VS Code first. In desktop Chrome or Edge, choose Open VS Code folder and select that same folder. Nested UTF-8 .xml files open locally. Use Reload file for external edits. Save file writes only the selected file after confirmation. Other browsers download a copy. Unsaved VS Code buffers are not visible here.')
   add(content,'p','Type XML or choose Upload File to open a UTF-8 document. Preview checks the XML structure. For parser errors, check the indicated line for missing tags or unescaped & characters.')
   add(content,'p','Beautify adjusts indentation. Download saves the current XML. Save your work before refreshing or loading another file.')
   add(content,'p','Use View → Split view to restore both panes. Press Esc to close a menu or dialog.')
