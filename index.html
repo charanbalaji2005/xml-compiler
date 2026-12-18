@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XML Compiler</title>
+<link rel="stylesheet" href="style.css">
+<main>
+ <section>
+  <nav>
+   <button id="preview">Preview</button>|
+   <button id="beautify" data-icon="doc">Beautify</button>|
+   <button id="upload" data-icon="upload">Upload File</button>
+   <input hidden type="file" id="file" accept=".xml,.txt,application/xml,text/xml">
+   <button id="more" aria-label="More actions" popovertarget="actions">▾</button>
+   <div id="actions" popover>
+    <button id="copy">Copy XML</button><button id="clear">Clear editor</button>
+    <button id="expand">Expand all</button><button id="collapse">Collapse all</button>
+   </div>
+   <label for="source">Editable XML Code</label>
+  </nav>
+  <div class="editor">
+   <div id="numbers"></div><pre id="paint" aria-hidden="true"></pre>
+   <textarea aria-label="XML source" wrap="off" spellcheck="false" autocapitalize="off" id="source"><?xml version="1.0" encoding="UTF-8"?>
+<resume>
+    <info category="charan">
+        <name>Charan Balaji</name>
+        <age>20</age>
+        <skill>xml</skill>
+        <loc>Ananthapur,AP</loc>
+        <college>Srm university AP</college>
+    </info>
+</resume></textarea>
+  </div>
+  <footer><span id="position"></span><span id="lines"></span>UTF-8</footer>
+ </section>
+ <section>
+  <nav><b data-icon="terminal">XML Tree</b><button id="download" data-icon="download">Download</button></nav>
+  <div id="tree"></div>
+  <footer><span role="status" id="status"></span><span id="counts"></span></footer>
+ </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</html>
