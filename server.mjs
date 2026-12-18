@@ -28,6 +28,7 @@ app.get('/api/examples',async(req,res)=>{
   res.json(await examples.find({_id:{$in:['Resume','Catalog']}},{projection:{xml:1}}).toArray())
 })
 app.post('/api/nova/check',express.text({limit:'12kb'}),novaCheck)
+app.post('/api/nova/wasm',express.text({limit:'12kb'}),novaCheck)
 app.use(express.static('dist'))
 app.use((err,req,res,next)=>res.status(503).json({error:'Service unavailable'}))
 const server=app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('XML Compiler ready'))

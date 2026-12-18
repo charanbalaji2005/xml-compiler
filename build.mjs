@@ -19,7 +19,8 @@ if(process.platform==='linux'){
  await writeFile('.nova/nova',execFileSync('tar',['-xzOf',archive,file],{maxBuffer:64*1024*1024}))
  await chmod('.nova/nova',0o755)
  execFileSync('.nova/nova',['--help'])
+ execFileSync('bash',['llvm.sh'],{stdio:'inherit'})
 }
 await build({entryPoints:['app.js'],bundle:true,loader:{'.js':'jsx'},minify:true,outfile:'dist/bundle.js'})
-for(const file of ['index.html','style.css']) await copyFile(file,'dist/'+file)
+for(const file of ['index.html','style.css','worker.js']) await copyFile(file,'dist/'+file)
 if(!process.env.MONGODB_URI) await MongoBinary.getPath({downloadDir:resolve('.mongo'),version:'8.0.12'})

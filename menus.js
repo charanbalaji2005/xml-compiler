@@ -75,13 +75,14 @@ export function setupMenus(input,render,notify){
    const screen=add(area,'div','')
    screens.set(language,screen)
    if(!slug){
-    add(screen,'p','Check a standalone .njs file with NovaJS 0.2.0. Check sends this snippet to the server for diagnostics. Imports and execution are disabled.')
+    add(screen,'p','NovaJS 0.2.0 · Standalone files only. Check and Run send the source to Render. Run executes WebAssembly in your browser for up to 5 seconds.')
     const editor=add(screen,'textarea','')
     editor.setAttribute('aria-label','NovaJS source')
     editor.spellcheck=false
     editor.value=sessionStorage.getItem('nova-source')??'print("Hello, NovaJS!")'
     const tools=add(screen,'div','')
     tools.className='languages'
+    const run=add(tools,'button','Run NovaJS')
     const check=add(tools,'button','Check NovaJS')
     const upload=add(tools,'button','Open .njs')
     const file=add(tools,'input','')
@@ -105,17 +106,30 @@ export function setupMenus(input,render,notify){
     const output=add(screen,'pre','Ready')
     output.setAttribute('role','status')
     editor.oninput=()=>{output.textContent='Ready';sessionStorage.setItem('nova-source',editor.value)}
-    check.onclick=async()=>{
+    run.onclick=check.onclick=async event=>{
+     const execute=event.currentTarget===run
      const code=editor.value
      if(new Blob([code]).size>12288){output.textContent='Limit: 12 KB';return}
-     check.disabled=true
-     output.textContent='Checking…'
+     run.disabled=check.disabled=true
+     output.textContent=execute?'Compiling…':'Checking…'
      try{
-      const r=await fetch('/api/nova/check',{method:'POST',body:code})
-      const text=await r.text()
+      const r=await fetch(execute?'/api/nova/wasm':'/api/nova/check',{method:'POST',body:code})
+      let text
+      if(execute&&r.ok){
+       const bytes=await r.arrayBuffer()
+       output.textContent='Running…'
+       text=await new Promise(resolve=>{
+        const worker=new Worker('/worker.js')
+        const finish=value=>{clearTimeout(timer);worker.terminate();resolve(value)}
+        const timer=setTimeout(()=>finish('Stopped after 5 seconds.'),5000)
+        worker.onmessage=e=>finish(e.data)
+        worker.onerror=()=>finish('Execution failed.')
+        worker.postMessage(bytes,[bytes])
+       })
+      }else text=await r.text()
       if(code===editor.value)output.textContent=text
      }catch{output.textContent='Could not reach the compiler.'}
-     finally{check.disabled=false}
+     finally{run.disabled=check.disabled=false}
     }
     return
    }

@@ -1,5 +1,5 @@
 import {execFile} from 'node:child_process'
-import {mkdtemp,writeFile,rm} from 'node:fs/promises'
+import {mkdtemp,writeFile,rm,readFile} from 'node:fs/promises'
 import {resolve,join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {promisify} from 'node:util'
@@ -19,11 +19,17 @@ export async function novaCheck(req,res){
  try{
   dir=await mkdtemp(join(tmpdir(),'nova-check-'))
   await writeFile(join(dir,'main.njs'),source)
-  // Only check source. Never build or execute submitted programs on the web server.
-  await promisify(execFile)(binary,['check','main.njs'],{
-   cwd:dir,timeout:3000,maxBuffer:32768,windowsHide:true,
-   env:{HOME:dir,NO_COLOR:'1',NOVA_BUILD_CACHE:dir}
+  const wasm=req.path==='/api/nova/wasm'
+  const args=wasm?['build','--target=wasm32','main.njs','-o','out']:['check','main.njs']
+  const env={HOME:dir,NO_COLOR:'1',NOVA_BUILD_CACHE:join(dir,'cache'),PATH:process.env.PATH}
+  if(process.platform==='linux'){
+   env.PATH=resolve('.nova/usr/lib/llvm-16/bin')+':/usr/bin:/bin'
+   env.LD_LIBRARY_PATH=resolve('.nova/usr/lib/x86_64-linux-gnu')+':'+resolve('.nova/lib/x86_64-linux-gnu')
+  }
+  await promisify(execFile)(binary,args,{
+   cwd:dir,timeout:wasm?20000:3000,maxBuffer:32768,windowsHide:true,env
   })
+  if(wasm)return res.type('application/wasm').send(await readFile(join(dir,'out/main.wasm')))
   res.type('text').send('Check passed.')
  }catch(err){
   const diagnostic=(err.stderr||err.stdout||'').replaceAll(dir||'__temp__','.').replace(/\x1b\[[0-9;]*m/g,'')
