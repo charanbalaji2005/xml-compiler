@@ -5,12 +5,14 @@
 <title>XML Compiler</title>
 <link rel="stylesheet" href="style.css">
 <header><h1>XML Compiler</h1><div id="tools" role="navigation" aria-label="Tools"></div>
+ <div id="languages" aria-label="Compiler shortcuts"></div>
  <div id="files">
   <button id="connect">Open VS Code folder</button><button id="multi">Open XML files</button>
   <select id="documents" aria-label="XML documents"></select>
   <button id="all">Validate all</button><button id="reload">Reload file</button><button id="save">Save file</button>
   <span id="fileState" role="status"></span>
  </div>
+ <div id="tabs" aria-label="Open XML documents" hidden></div>
 </header>
 <dialog id="panel" aria-labelledby="panelTitle">
  <form method="dialog"><strong id="panelTitle"></strong><button aria-label="Close">×</button></form>

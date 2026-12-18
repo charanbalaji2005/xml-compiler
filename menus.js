@@ -1,4 +1,5 @@
 import {course} from './tutorials.js'
+import {compileXML} from './compile.js'
 export function setupMenus(input,render,notify,workspace){
  const get=id=>document.getElementById(id)
  const main=document.querySelector('main')
@@ -61,20 +62,35 @@ export function setupMenus(input,render,notify,workspace){
   field.oninput()
   field.focus()
  }
- function compilers(){
-  open('Online Compilers')
+ const languages=[['Nova.njs','nova','#6338ad'],['C++','cpp','#175eaf'],['Python','python','#995300'],['Java','java','#b63227']]
+ const requested=new URLSearchParams(location.search).get('language')
+ function shortcuts(parent){
+  const xml=add(parent,'button','Compile XML')
+  xml.style.setProperty('--accent','#00765b')
+  xml.onclick=xmlTool(doc=>{
+   if(panel.open){panel.onclose=null;panel.classList.remove('workspace');panel.close()}
+   open('XML Compiler · JavaScript module')
+   compileXML(doc,content,add)
+  })
+  for(const [name,key,color] of languages){
+   const button=add(parent,'button',name+' ↗')
+   button.style.setProperty('--accent',color)
+   button.title='Open '+name+' in a new tab'
+   button.onclick=()=>window.open('?language='+key,'_blank','noopener,noreferrer')
+  }
+ }
+ shortcuts(get('languages'))
+ function compilers(target){
+  const choice=languages.find(([,key])=>key===target)
+  open(choice?choice[0]+' Compiler':'Online Compilers')
   panel.classList.add('workspace')
   panel.onclose=()=>{panel.classList.remove('workspace');content.replaceChildren()}
   const bar=add(content,'div','')
-  bar.className='languages'
+  bar.className='shortcuts'
+  shortcuts(bar)
   const area=add(content,'div','')
-  const screens=new Map()
   function select(language,slug){
-   for(const node of bar.children)node.setAttribute('aria-pressed',String(node.textContent===language))
-   for(const node of area.children)node.hidden=true
-   if(screens.has(language)){screens.get(language).hidden=false;return}
    const screen=add(area,'div','')
-   screens.set(language,screen)
    if(!slug){
     add(screen,'p','NovaJS 0.2.0 · Standalone files only. Check and Run send the source to Render. Run executes WebAssembly in your browser for up to 5 seconds.')
     const editor=add(screen,'textarea','')
@@ -145,11 +161,12 @@ export function setupMenus(input,render,notify,workspace){
    frame.referrerPolicy='no-referrer'
    frame.src=url
   }
-  for(const [name,slug] of [['Nova.njs',''],['C++','cpp'],['Python','python'],['Java','java']]){
-   add(bar,'button',name).onclick=()=>select(name,slug)
-  }
-  add(content,'small','C++, Python and Java load external OneCompiler editors when selected.')
-  select('Nova.njs','')
+  add(content,'small','Each language opens in a new tab. C++, Python and Java use OneCompiler.')
+  if(choice)select(choice[0],target==='nova'?'':target)
+ }
+ if(languages.some(([,key])=>key===requested)){
+  document.title=languages.find(([,key])=>key===requested)[0]+' Compiler'
+  compilers(requested)
  }
  function tutorials(){
   open('XML Tutorial')
@@ -164,7 +181,7 @@ export function setupMenus(input,render,notify,workspace){
  }
  const items=[
   ['Dev Tools','M3 3l4 1 1 4 13 13M4 21l8-8m2-3 2-6 5-2-3 5 3 1-5 3-2-1Z',
-   {'Validate XML':()=>{layout();action('preview')()},'XML to JSON':xmlTool(json),'XPath query':xmlTool(xpath),'Beautify':action('beautify')}],
+   {'Compile XML':()=>get('languages').firstChild.click(),'Validate XML':()=>{layout();action('preview')()},'XML to JSON':xmlTool(json),'XPath query':xmlTool(xpath),'Beautify':action('beautify')}],
   ['Edit','M13 4H3v17h17V11M9 15l1-4L19 2l3 3-9 9Z',
    {'Select all':()=>{layout();input.focus();input.select()},'Copy XML':action('copy'),'Clear editor':action('clear'),'Upload File':action('upload'),'Download':action('download')}],
   ['View','M1 12Q12-4 23 12Q12 28 1 12ZM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0',

@@ -8,10 +8,17 @@ export function setupFiles(input,refresh,setName,notify){
   doc.saved=doc.text
   list.add(new Option(path,docs.length))
   docs.push(doc)
+  const tab=document.createElement('button')
+  tab.textContent=path.split('/').pop()
+  tab.title=path
+  tab.onclick=()=>select(doc)
+  $('tabs').append(tab)
+  $('tabs').hidden=docs.length<2
   return doc
  }
  function sync(){
   current.text=input.value
+  $('tabs').children[docs.indexOf(current)].classList.toggle('dirty',current.text!==current.saved)
   $('fileState').textContent=(current.text!==current.saved?'Modified · ':'')+docs.length+' files'+(current.handle?' · Linked':' · Download copy')
   $('reload').disabled=!current.handle
  }
@@ -19,6 +26,8 @@ export function setupFiles(input,refresh,setName,notify){
   if(current)sync()
   current=doc
   list.value=docs.indexOf(doc)
+  for(const [i,b] of Array.from($('tabs').children).entries())b.setAttribute('aria-pressed',String(docs[i]===doc))
+  $('tabs').children[list.selectedIndex].scrollIntoView({block:'nearest',inline:'nearest'})
   input.value=doc.text
   setName(doc.path.split('/').pop())
   input.scrollTop=input.scrollLeft=0
