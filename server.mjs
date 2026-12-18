@@ -10,16 +10,17 @@ const local = !process.env.MONGODB_URI && await MongoMemoryServer.create({
   instance:{ip:'127.0.0.1',args:['--wiredTigerCacheSizeGB','0.25']}
 })
 const client = new MongoClient(process.env.MONGODB_URI || local.getUri(), {maxPoolSize:4})
-const examples = client.db('xmlCompiler').collection('examples')
+const db = local ? client.db('xmlCompiler') : client.db()
+const examples = db.collection('examples')
 const html = await readFile('index.html','utf8')
 for (const [name,xml] of Object.entries({
   Resume:html.match(/<textarea[^>]*>([\s\S]*?)<\/textarea>/)[1],
   Catalog:'<catalog>\n    <book id="101">\n        <title>Learning XML</title>\n        <price currency="INR">350</price>\n    </book>\n</catalog>'
 })) {
-  await examples.updateOne({_id:name},{$set:{xml}},{upsert:true})
+  await examples.updateOne({_id:name},{$setOnInsert:{xml}},{upsert:true})
 }
 app.get('/health',async(req,res)=>{
-  await client.db('xmlCompiler').command({ping:1})
+  await db.command({ping:1})
   res.json({ok:true})
 })
 app.get('/api/examples',async(req,res)=>{

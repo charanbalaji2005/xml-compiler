@@ -9,8 +9,8 @@
   },
   "name": "xml-compiler",
   "scripts": {
-    "start": "node server.mjs",
-    "build": "node build.mjs"
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "build": "node --env-file-if-exists=.env build.mjs"
   },
   "engines": {
     "node": "24.x"
