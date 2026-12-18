@@ -62,13 +62,79 @@ export function setupMenus(input,render,notify){
  }
  function compilers(){
   open('Online Compilers')
-  add(content,'p','Open a Programiz compiler in a new tab. Your XML stays here.')
-  for(const [language,slug] of [['Python','python'],['Java','java'],['C++','cpp']]){
-   const link=add(content,'a',language+' ↗')
-   link.href='https://www.programiz.com/'+slug+'-programming/online-compiler/'
+  panel.classList.add('workspace')
+  panel.onclose=()=>{panel.classList.remove('workspace');content.replaceChildren()}
+  const bar=add(content,'div','')
+  bar.className='languages'
+  const area=add(content,'div','')
+  const screens=new Map()
+  function select(language,slug){
+   for(const node of bar.children)node.setAttribute('aria-pressed',String(node.textContent===language))
+   for(const node of area.children)node.hidden=true
+   if(screens.has(language)){screens.get(language).hidden=false;return}
+   const screen=add(area,'div','')
+   screens.set(language,screen)
+   if(!slug){
+    add(screen,'p','Check a standalone .njs file with NovaJS 0.2.0. Check sends this snippet to the server for diagnostics. Imports and execution are disabled.')
+    const editor=add(screen,'textarea','')
+    editor.setAttribute('aria-label','NovaJS source')
+    editor.spellcheck=false
+    editor.value=sessionStorage.getItem('nova-source')??'print("Hello, NovaJS!")'
+    const tools=add(screen,'div','')
+    tools.className='languages'
+    const check=add(tools,'button','Check NovaJS')
+    const upload=add(tools,'button','Open .njs')
+    const file=add(tools,'input','')
+    file.type='file'
+    file.accept='.njs'
+    file.hidden=true
+    upload.onclick=()=>file.click()
+    file.onchange=async()=>{
+     if(!file.files.length)return
+     editor.value=await file.files[0].text()
+     editor.oninput()
+     file.value=''
+    }
+    add(tools,'button','Download .njs').onclick=()=>{
+     const a=document.createElement('a')
+     a.download='main.njs'
+     a.href=URL.createObjectURL(new Blob([editor.value],{type:'text/plain'}))
+     a.click()
+     setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+    }
+    const output=add(screen,'pre','Ready')
+    output.setAttribute('role','status')
+    editor.oninput=()=>{output.textContent='Ready';sessionStorage.setItem('nova-source',editor.value)}
+    check.onclick=async()=>{
+     const code=editor.value
+     if(new Blob([code]).size>12288){output.textContent='Limit: 12 KB';return}
+     check.disabled=true
+     output.textContent='Checking…'
+     try{
+      const r=await fetch('/api/nova/check',{method:'POST',body:code})
+      const text=await r.text()
+      if(code===editor.value)output.textContent=text
+     }catch{output.textContent='Could not reach the compiler.'}
+     finally{check.disabled=false}
+    }
+    return
+   }
+   add(screen,'p','This editor runs on OneCompiler. Code entered there is shared with OneCompiler. Your XML stays here. Save your work before closing.')
+   const url='https://onecompiler.com/embed/'+slug
+   const link=add(screen,'a','Open '+language+' in a new tab ↗')
+   link.href='https://onecompiler.com/'+slug
    link.target='_blank'
    link.rel='noopener noreferrer'
+   const frame=add(screen,'iframe','')
+   frame.title=language+' compiler'
+   frame.referrerPolicy='no-referrer'
+   frame.src=url
   }
+  for(const [name,slug] of [['Nova.njs',''],['C++','cpp'],['Python','python'],['Java','java']]){
+   add(bar,'button',name).onclick=()=>select(name,slug)
+  }
+  add(content,'small','C++, Python and Java load external OneCompiler editors when selected.')
+  select('Nova.njs','')
  }
  function tutorials(){
   open('XML Tutorials')
