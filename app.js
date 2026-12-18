@@ -1,3 +1,30 @@
+import React, {useEffect,useState} from 'react'
+import {createRoot} from 'react-dom/client'
+
+function TreeNode({node}){
+ const label=<em>{node.nodeName}</em>
+ if(!node.children.length&&!node.attributes.length)
+  return <article><div className="leaf">{label}{node.textContent && ': '+node.textContent}</div></article>
+ return <details open><summary>{label}</summary><div className="branch">
+  {Array.from(node.attributes,a=><div key={a.name}><span className="attr">@{a.name}</span><span className="value">{' = "'+a.value+'"'}</span></div>)}
+  {Array.from(node.childNodes,(c,i)=>c.nodeType===1?<TreeNode key={i} node={c}/>:([3,4].includes(c.nodeType)&&c.data.trim()?<div key={i}>{c.data}</div>:null))}
+ </div></details>
+}
+
+function Examples(){
+ const [items,setItems]=useState([])
+ useEffect(()=>{
+  fetch('/api/examples').then(r=>r.ok?r.json():[]).then(setItems).catch(()=>notify('Examples unavailable'))
+ },[])
+ return items.map(item=><button key={item._id} onClick={()=>{
+  if(input.value && !confirm('Replace the editor contents with this example?'))return
+  input.value=item.xml
+  filename=item._id.toLowerCase()+'.xml'
+  render()
+ }}>Load {item._id}</button>)
+}
+const previewRoot=createRoot(document.getElementById('tree'))
+createRoot(document.getElementById('examples')).render(<Examples/>)
 const $ = id => document.getElementById(id)
 const input = $('source')
 const icons = {
@@ -65,12 +92,12 @@ function render(){
  highlight(xml)
  sync()
  position()
- tree.replaceChildren()
+ 
  $('counts').textContent=''
  status.className=''
  if(!xml.trim()){
   status.textContent='Empty document'
-  add(tree,'div','Enter XML to preview the tree.','comment')
+  previewRoot.render(<div className="comment">Enter XML to preview the tree.</div>)
   return
  }
  const doc=new DOMParser().parseFromString(xml,'application/xml')
@@ -79,38 +106,11 @@ function render(){
  if(error){
   status.textContent='Invalid XML'
   status.className='error'
-  add(tree,'div',error.querySelector('div')?.textContent||error.textContent,'error')
+  previewRoot.render(<div className="error">{error.querySelector("div")?.textContent||error.textContent}</div>)
   return
  }
- let elements=0, attributes=0
- function visit(node,parent){
-  elements++
-  const leaf=!node.children.length&&!node.attributes.length
-  const box=add(parent,leaf?'article':'details')
-  box.open=true
-  const title=add(box,leaf?'div':'summary')
-  add(title,'em',node.nodeName)
-  if(leaf){
-   title.className='leaf'
-   if(node.textContent)title.append(': '+node.textContent)
-   return
-  }
-  const branch=add(box,'div','','branch')
-  for(const attr of node.attributes){
-   attributes++
-   const row=add(branch,'div')
-   add(row,'span','@'+attr.name,'attr')
-   add(row,'span',' = "'+attr.value+'"','value')
-  }
-  for(const child of node.childNodes){
-   if(child.nodeType===1) visit(child,branch)
-   else if([3,4].includes(child.nodeType)&&child.data.trim()) add(branch,'div',child.data)
-  }
- }
- visit(doc.documentElement,tree)
+ previewRoot.render(<TreeNode key={xml} node={doc.documentElement}/>)
  status.textContent='Valid XML'
- status.className='valid'
- $('counts').textContent=elements+' element'+(elements===1?'':'s')+' · '+attributes+' attribute'+(attributes===1?'':'s')
  return doc
 }
 input.oninput=render
