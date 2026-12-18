@@ -4,7 +4,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>XML Compiler</title>
 <link rel="stylesheet" href="style.css">
-<h1>XML Compiler</h1>
+<header><h1>XML Compiler</h1><div id="tools" role="navigation" aria-label="Tools"></div></header>
+<dialog id="panel" aria-labelledby="panelTitle">
+ <form method="dialog"><strong id="panelTitle"></strong><button aria-label="Close">×</button></form>
+ <div id="content"></div>
+</dialog>
 <main>
  <section>
   <nav>

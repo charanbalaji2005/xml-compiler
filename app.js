@@ -180,5 +180,7 @@ $('beautify').onclick=()=>{
  render()
 }
 $('actions').onclick=()=>$('actions').hidePopover()
+import {setupMenus} from './menus.js'
+setupMenus(input,render,notify)
 input.setSelectionRange(input.value.length,input.value.length)
 render()
